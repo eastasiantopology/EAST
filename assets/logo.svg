@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">EAST seminar seal</title>
+  <desc id="desc">A trefoil knot carved into a vermilion seal. Its three crossings alternate over and under.</desc>
+  <defs>
+    <mask id="carving" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96">
+      <rect width="96" height="96" fill="white"/>
+      <!-- Each cut ends just before an undercrossing. The adjacent strand runs through it. -->
+      <g fill="none" stroke="black" stroke-width="6.5" stroke-linecap="butt" stroke-linejoin="round">
+        <path d="M70.5 39H76.5Q84 39 82 47L76 71Q73.5 81 64 80L60 79.5Q56.7 79 54.5 75.6L48 64 38.2 46.5"/>
+        <path d="M29.8 31.5 27 26.5Q22.7 18.7 31.5 18L62 16.8Q73.6 16.3 68.4 27.6L62 39 52.2 56.5"/>
+        <path d="M43.8 71.5 40.3 77.8Q36.6 84.5 29.5 80.4L17.8 73Q12 69.5 13.2 62.3L15.8 46Q16.8 39 24.3 39H53.5"/>
+      </g>
+    </mask>
+  </defs>
+  <path fill="#ae432e" mask="url(#carving)"
+        d="M10.5 4.5 39.5 4l1.3 1.3L45.6 4l39-.4q7.2-.1 7.5 7.2l-.3 43-1.6 2.1 1.6 2.5.1 26.2q-.1 7.1-7.3 7.5l-53.5-.3-1.7-1.1-2.6 1.1-16.5-.2Q3.5 91.4 4 83.1l-.5-49 .9-2.1-.8-1.8.2-18.1q-.1-6.8 6.7-7.6Z"/>
+</svg>
