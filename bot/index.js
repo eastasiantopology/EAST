@@ -57,6 +57,10 @@ function commitChanges() {
 async function main() {
   const config = data.loadConfig();
 
+  if (USER && PASS) {
+    console.log('GMAIL_ADDRESS =', JSON.stringify(USER));
+    console.log('GMAIL_APP_PASSWORD length =', PASS.length, '| contains whitespace =', /\s/.test(PASS));
+  }
   if (!USER || !PASS) {
     console.error('GMAIL_ADDRESS / GMAIL_APP_PASSWORD not set; skipping inbox and mail.');
   }
