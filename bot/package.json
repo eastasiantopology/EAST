@@ -1,0 +1,16 @@
+{
+  "name": "east-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Email-driven automation for the EAST seminar website",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dryrun": "node dryrun.js"
+  },
+  "dependencies": {
+    "imapflow": "^1.0.170",
+    "mailparser": "^3.7.2",
+    "nodemailer": "^6.9.16"
+  }
+}

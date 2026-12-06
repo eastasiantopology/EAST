@@ -1,0 +1,16 @@
+{
+  "organizers": [
+    "jungsoo.kang@snu.ac.kr",
+    "konno@ms.u-tokyo.ac.jp",
+    "linjian5477@mail.tsinghua.edu.cn",
+    "jungpark0817@gmail.com",
+    "taniguchi.masaki.7m@kyoto-u.ac.jp",
+    "zhyzhou@amss.ac.cn"
+  ],
+  "admins": [],
+  "settings": {
+    "siteUrl": "https://eastasiantopology.github.io/EAST/",
+    "reminderHours": 48,
+    "maxSlidesMB": 10
+  }
+}
