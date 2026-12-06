@@ -67,7 +67,9 @@ window.SEMINAR = {
       host: 'Jianfeng Lin',
       time: '19:00–20:45',
       timeZone: 'China (UTC+8) · 20:00–21:45 Japan & Korea (UTC+9) · 11:00–12:45 UK (UTC)',
-      joinUrl: '',
+      joinUrl: 'https://us06web.zoom.us/j/84470914825?pwd=Ypdd19cXvaRAjYffG93ejB1Nwi9SWb.1',
+      meetingId: '844 7091 4825',
+      passcode: '705040',
       breakMinutes: 15,
       talks: [
         {
