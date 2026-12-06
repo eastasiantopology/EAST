@@ -40,7 +40,7 @@ window.SEMINAR = {
     {
       name: 'JungHwan Park',
       familyName: 'Park',
-      email: 'jungpark0817@gmail.com',
+      email: 'jungpark0817@snu.ac.kr',
       affiliation: 'Seoul National University',
       homepage: 'https://www.math.snu.ac.kr/~jungpark0817/index.html',
     },
@@ -56,7 +56,7 @@ window.SEMINAR = {
       familyName: 'Zhou',
       email: 'zhyzhou@amss.ac.cn',
       affiliation: 'Academy of Mathematics and Systems Science, Chinese Academy of Sciences',
-      homepage: 'https://sites.google.com/view/zhengyizhou/',
+      homepage: 'https://zhouzhengyi.github.io/',
     },
   ],
   meetings: [
