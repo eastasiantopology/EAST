@@ -1,0 +1,3 @@
+# Bot runtime dependencies (installed by GitHub Actions)
+bot/node_modules/
+bot/package-lock.json

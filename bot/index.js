@@ -39,6 +39,7 @@ function commitChanges() {
   }
   try {
     const status = execSync('git status --porcelain', { cwd: data.ROOT, encoding: 'utf8' }).trim();
+    console.log('[commit] status bytes:', status.length);
     if (!status) {
       console.log('No changes to commit.');
       return;
@@ -50,7 +51,7 @@ function commitChanges() {
     execSync('git push', { cwd: data.ROOT });
     console.log('Committed and pushed changes.');
   } catch (e) {
-    console.error('git commit failed:', e.message);
+    console.error('git commit failed:', e && e.message, '| stderr:', e && e.stderr ? String(e.stderr).slice(0, 300) : '');
   }
 }
 
@@ -98,14 +99,19 @@ async function main() {
   };
 
   if (USER && PASS) {
+    console.log('[main] before processInbox');
     await mail.processInbox(USER, PASS, (email) => handlers.handleEmail(email, ctx));
+    console.log('[main] after processInbox');
   }
 
   notify.runReminders(ctx);
+  console.log('[main] after reminders');
 
   if (transport && typeof transport.close === 'function') transport.close();
 
+  console.log('[main] before commitChanges');
   commitChanges();
+  console.log('[main] after commitChanges');
 }
 
 main().catch((e) => {
