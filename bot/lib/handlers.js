@@ -111,6 +111,7 @@ async function handleEmail(email, ctx) {
     case 'APPROVE':
     case 'REJECT':
     case 'EDIT':
+    case 'ZOOM':
       allowed = isAdmin;
       break;
     default:
@@ -143,6 +144,9 @@ async function handleEmail(email, ctx) {
       break;
     case 'EDIT':
       await handleEdit(sender, payload, ctx);
+      break;
+    case 'ZOOM':
+      await handleZoom(sender, payload, ctx);
       break;
     default:
       break;
@@ -244,7 +248,7 @@ async function handleUnsubscribe(sender, payload, ctx) {
 }
 
 async function handleApprove(sender, payload, ctx) {
-  const { data, reply, notifyAdmins } = ctx;
+  const { data, reply, config } = ctx;
   const drafts = listDrafts(data);
   if (drafts.length === 0) {
     await reply(sender, "Subject: [EAST] Nothing to approve\n\nThere are no pending drafts.");
@@ -277,6 +281,7 @@ async function handleApprove(sender, payload, ctx) {
   seminar.meetings = seminar.meetings || [];
   let meeting = seminar.meetings.find((m) => m.date === draft.date);
   if (!meeting) {
+    const dz = (config.settings && config.settings.defaultZoom) || {};
     meeting = {
       date: draft.date,
       label: draft.label || 'Seminar meeting',
@@ -284,9 +289,9 @@ async function handleApprove(sender, payload, ctx) {
       host: '',
       time: '',
       timeZone: '',
-      joinUrl: '',
-      meetingId: '',
-      passcode: '',
+      joinUrl: dz.joinUrl || '',
+      meetingId: dz.meetingId || '',
+      passcode: dz.passcode || '',
       breakMinutes: 15,
       talks: [],
     };
@@ -356,6 +361,21 @@ async function handleReject(sender, payload, ctx) {
     await reply(draft.submittedBy, ctx.templates.draftRejectedNotice(draft));
   }
   await reply(sender, ctx.templates.draftRejectedNotice(draft));
+}
+
+async function handleZoom(sender, payload, ctx) {
+  const { data, reply } = ctx;
+  const seminar = data.loadSeminar();
+  const meeting = (seminar.meetings || []).find((m) => m.date === payload.date);
+  if (!meeting) {
+    await reply(sender, "Subject: [EAST] Meeting not found\n\nCouldn't find a meeting on that date: " + (payload.date || '?'));
+    return;
+  }
+  if (payload.joinUrl) meeting.joinUrl = payload.joinUrl;
+  if (payload.meetingId) meeting.meetingId = payload.meetingId;
+  if (payload.passcode) meeting.passcode = payload.passcode;
+  data.saveSeminar(seminar);
+  await reply(sender, "Subject: [EAST] Zoom updated\n\nZoom info updated for meeting on " + meeting.date + ".");
 }
 
 async function handleEdit(sender, payload, ctx) {
