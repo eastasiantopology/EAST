@@ -34,7 +34,16 @@ async function processInbox(user, pass, onMessage) {
     auth: { user, pass },
     logger: false,
   });
-  await client.connect();
+  try {
+    await client.connect();
+  } catch (e) {
+    console.error('IMAP connect failed:', e.message);
+    console.error('  responseText:', e.responseText);
+    console.error('  serverResponseCode:', e.serverResponseCode);
+    console.error('  authenticationFailed:', e.authenticationFailed);
+    console.error('  code:', e.code);
+    throw e;
+  }
   const lock = await client.getMailboxLock('INBOX');
   try {
     for await (const msg of client.fetch({ seen: false }, { uid: true, source: true })) {
