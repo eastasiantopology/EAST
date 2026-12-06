@@ -111,6 +111,7 @@
 .agenda-meta > div:not(:last-child) { padding-right: 12px; }
 .agenda-meta dt { color: var(--muted); font-size: .86rem; }
 .agenda-meta dd { margin: 2px 0 0; font-size: 1rem; overflow-wrap: anywhere; }
+.agenda-meta > div > dt + dd + dt { margin-top: 11px; }
 .agenda-meta a { font-size: inherit; }
 .talk-schedule { margin-top: 1rem; }
 .talk-schedule .agenda-meta { margin-top: 14px; border-bottom: 1px solid var(--rule); }
@@ -128,4 +129,5 @@
   .agenda-meta > div + div { border-left: 0; padding-left: 0; }
   .agenda-meta > div:not(:last-child) { padding-right: 0; }
   .agenda-meta dd { margin: 0; }
+  .agenda-meta > div > dt + dd + dt { margin-top: 0; }
 }

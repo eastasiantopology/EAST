@@ -74,11 +74,14 @@
     const joinUrl = allowedUrl(meeting.joinUrl);
     const join = joinUrl ? '<a class="text-icon" href="' + joinUrl + '">Join meeting ' + icon('external') + '</a>' : 'TBA';
     const zone = meeting.timeZone ? ' · ' + esc(meeting.timeZone) : '';
-    const idRow = meeting.meetingId ? '<div><dt>Meeting ID</dt><dd>' + esc(meeting.meetingId) + '</dd></div>' : '';
-    const passRow = meeting.passcode ? '<div><dt>Passcode</dt><dd>' + esc(meeting.passcode) + '</dd></div>' : '';
-    return '<dl class="agenda-meta"><div><dt>Meeting time</dt><dd>' + esc(meeting.time || 'TBA') + zone + '</dd></div>' +
-      '<div><dt>Meeting link</dt><dd>' + join + '</dd></div>' + idRow + passRow +
-      '<div><dt>Host</dt><dd>' + esc(meeting.host || 'TBA') + '</dd></div></dl>';
+    const host = meeting.host ? '<dt>Host</dt><dd>' + esc(meeting.host) + '</dd>' : '';
+    const id = meeting.meetingId ? '<dt>Meeting ID</dt><dd>' + esc(meeting.meetingId) + '</dd>' : '';
+    const pass = meeting.passcode ? '<dt>Passcode</dt><dd>' + esc(meeting.passcode) + '</dd>' : '';
+    return '<dl class="agenda-meta">' +
+      '<div><dt>Meeting time</dt><dd>' + esc(meeting.time || 'TBA') + zone + '</dd></div>' +
+      '<div><dt>Meeting link</dt><dd>' + join + '</dd>' + host + '</div>' +
+      '<div>' + id + pass + '</div>' +
+      '</dl>';
   }
   function abstractText(talk) {
     const text = (talk.abstract || '').trim();
