@@ -89,6 +89,11 @@
     if (!talk.startTime && !talk.endTime) return 'Time TBA';
     return esc(talk.startTime || 'TBA') + '–' + esc(talk.endTime || 'TBA');
   }
+  function agendaTime(talk) {
+    if (!talk.startTime && !talk.endTime) return 'Time TBA';
+    const primary = esc(talk.startTime || 'TBA') + '–' + esc(talk.endTime || 'TBA');
+    return primary + ' China' + (talk.altTime ? ' · ' + esc(talk.altTime) : '');
+  }
   function agendaTalk(talk) {
     const url = allowedUrl(talk.homepage);
     const name = esc(speakerName(talk));
@@ -96,7 +101,7 @@
     return '<div class="agenda-talk"><div class="agenda-content"><h4 class="agenda-speaker">' + identity + '</h4>' +
       (talk.affiliation ? '<p class="agenda-affiliation">' + esc(talk.affiliation) + '</p>' : '') +
       '<p class="agenda-title"><a href="' + talkUrl(talk) + '">' + esc(talkName(talk)) + '</a></p>' + abstractDisclosure(talk) +
-      '</div><div class="agenda-time"><strong>' + talkTime(talk) + '</strong>' +
+      '</div><div class="agenda-time"><strong>' + agendaTime(talk) + '</strong>' +
       (talk.durationMinutes > 0 ? '<span class="agenda-duration">' + esc(talk.durationMinutes) + ' min</span>' : '') + '</div></div>';
   }
   function meetingCard(meeting) {
