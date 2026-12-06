@@ -74,37 +74,50 @@ async function handleEmail(email, ctx) {
   const subscribers = data.loadSubscribers();
   const isSubscriber = subscribers.includes(sender);
 
+  // Fast path: a bare "unsubscribe" reply always means self-unsubscribe.
+  const rawText = (email.text || '').trim().toLowerCase();
   let parsed;
-  try {
-    parsed = await classify(email);
-  } catch (e) {
-    console.error('LLM error for', sender, e.message);
-    return;
+  if (/^(unsubscribe|退订|取消订阅)\s*$/i.test(rawText)) {
+    parsed = { intent: 'UNSUBSCRIBE', payload: { emails: [] } };
+  } else {
+    try {
+      parsed = await classify(email);
+    } catch (e) {
+      console.error('LLM error for', sender, e.message);
+      return;
+    }
   }
 
   const intent = (parsed && parsed.intent) || 'OTHER';
   const payload = (parsed && parsed.payload) || {};
 
-  const allowed = (() => {
-    switch (intent) {
-      case 'TALK':
-      case 'SLIDES':
-      case 'SUBSCRIBE':
-        return isOrganizer || isAdmin;
-      case 'UNSUBSCRIBE':
-        // removing other people requires admin; removing self requires being a subscriber (or organizer/admin).
-        if ((payload.emails || []).length > 0) return isAdmin;
-        return isSubscriber || isOrganizer || isAdmin;
-      case 'APPROVE':
-      case 'EDIT':
-        return isAdmin;
-      default:
-        return true;
-    }
-  })();
+  // OTHER / unrecognized: answer only known people, silently ignore strangers.
+  if (intent === 'OTHER') {
+    if (isOrganizer || isAdmin) await reply(sender, ctx.templates.help(config.settings || {}));
+    return;
+  }
+
+  let allowed = false;
+  switch (intent) {
+    case 'TALK':
+    case 'SLIDES':
+    case 'SUBSCRIBE':
+      allowed = isOrganizer || isAdmin;
+      break;
+    case 'UNSUBSCRIBE':
+      // removing others requires admin; removing self requires being a subscriber (or organizer/admin).
+      allowed = (payload.emails || []).length > 0 ? isAdmin : (isSubscriber || isOrganizer || isAdmin);
+      break;
+    case 'APPROVE':
+    case 'EDIT':
+      allowed = isAdmin;
+      break;
+    default:
+      allowed = false;
+  }
 
   if (!allowed) {
-    await reply(sender, ctx.templates.notAuthorized());
+    if (isOrganizer || isAdmin || isSubscriber) await reply(sender, ctx.templates.notAuthorized());
     return;
   }
 
@@ -128,7 +141,7 @@ async function handleEmail(email, ctx) {
       await handleEdit(sender, payload, ctx);
       break;
     default:
-      await reply(sender, ctx.templates.help(config.settings || {}));
+      break;
   }
 }
 
