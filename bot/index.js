@@ -100,7 +100,10 @@ async function main() {
 
   if (USER && PASS) {
     console.log('[main] before processInbox');
-    await mail.processInbox(USER, PASS, (email) => handlers.handleEmail(email, ctx));
+    await Promise.race([
+      mail.processInbox(USER, PASS, (email) => handlers.handleEmail(email, ctx)),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('processInbox timed out after 90s')), 90000)),
+    ]);
     console.log('[main] after processInbox');
   }
 
