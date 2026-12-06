@@ -7,7 +7,9 @@
     "taniguchi.masaki.7m@kyoto-u.ac.jp",
     "zhyzhou@amss.ac.cn"
   ],
-  "admins": [],
+  "admins": [
+    "zhengyizhounju@gmail.com"
+  ],
   "settings": {
     "siteUrl": "https://eastasiantopology.github.io/EAST/",
     "reminderHours": 48,
