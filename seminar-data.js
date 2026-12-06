@@ -8,7 +8,7 @@ window.SEMINAR = {
     slots: [
       { speakerRegion: 'Asia', china: '09:00–11:00', japanKorea: '10:00–12:00' },
       { speakerRegion: 'North America', china: '09:00–11:00', japanKorea: '10:00–12:00' },
-      { speakerRegion: 'Europe', china: '18:00–20:00', japanKorea: '19:00–21:00' },
+      { speakerRegion: 'Europe', china: '19:00–21:00', japanKorea: '20:00–22:00' },
     ],
   },
   channels: {
