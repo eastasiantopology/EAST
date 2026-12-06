@@ -9,9 +9,10 @@ Respond ONLY with a valid JSON object. Choose exactly one intent:
 2. "SLIDES"      — the sender provides slides (a link or an attachment) for an existing talk.
 3. "SUBSCRIBE"   — the sender wants to add one or more email addresses to the mailing list.
 4. "UNSUBSCRIBE" — the sender wants to remove email address(es) from the mailing list.
-5. "APPROVE"     — the sender approves a pending talk draft.
-6. "EDIT"        — the sender requests a change to the website itself (not talk content).
-7. "OTHER"       — anything else (questions, greetings, spam).
+5. "APPROVE"     — the sender approves a pending talk draft (may include corrections to apply before publishing).
+6. "REJECT"      — the sender rejects/discards a pending talk draft.
+7. "EDIT"        — the sender requests a change to the website itself (not talk content).
+8. "OTHER"       — anything else (questions, greetings, spam).
 
 Return this shape per intent:
 
@@ -54,7 +55,12 @@ UNSUBSCRIBE:
 // empty emails array means the sender unsubscribes themself.
 
 APPROVE:
-{ "intent": "APPROVE", "payload": { "draftId": "the id mentioned, else empty string (means latest)" } }
+{ "intent": "APPROVE", "payload": { "draftId": "the id mentioned, else empty string (means latest)", "corrections": {} } }
+// "corrections" (optional): an object containing ONLY the fields the sender explicitly asks to change.
+// Allowed keys: date, label, speaker, affiliation, homepage, startTime, endTime, title, abstract.
+
+REJECT:
+{ "intent": "REJECT", "payload": { "draftId": "the id mentioned, else empty string (means latest)" } }
 
 EDIT:
 { "intent": "EDIT", "payload": { "title": "short title", "description": "full request text" } }

@@ -109,6 +109,7 @@ async function handleEmail(email, ctx) {
       allowed = (payload.emails || []).length > 0 ? isAdmin : (isSubscriber || isOrganizer || isAdmin);
       break;
     case 'APPROVE':
+    case 'REJECT':
     case 'EDIT':
       allowed = isAdmin;
       break;
@@ -136,6 +137,9 @@ async function handleEmail(email, ctx) {
       break;
     case 'APPROVE':
       await handleApprove(sender, payload, ctx);
+      break;
+    case 'REJECT':
+      await handleReject(sender, payload, ctx);
       break;
     case 'EDIT':
       await handleEdit(sender, payload, ctx);
@@ -257,6 +261,18 @@ async function handleApprove(sender, payload, ctx) {
     return;
   }
 
+  // Apply any corrections the approver requested before publishing.
+  const corr = payload.corrections || {};
+  if (corr.date) draft.date = corr.date;
+  if (corr.label) draft.label = corr.label;
+  const talkFields = ['speaker', 'affiliation', 'homepage', 'startTime', 'endTime', 'title', 'abstract'];
+  const target = draft.talks && draft.talks[0];
+  if (target) {
+    for (const f of talkFields) {
+      if (corr[f]) target[f] = corr[f];
+    }
+  }
+
   const seminar = data.loadSeminar();
   seminar.meetings = seminar.meetings || [];
   let meeting = seminar.meetings.find((m) => m.date === draft.date);
@@ -314,6 +330,32 @@ async function handleApprove(sender, payload, ctx) {
     await reply(draft.submittedBy, ctx.templates.draftApprovedNotice(draft));
   }
   await reply(sender, ctx.templates.draftApprovedNotice(draft));
+}
+
+async function handleReject(sender, payload, ctx) {
+  const { data, reply } = ctx;
+  const drafts = listDrafts(data);
+  if (drafts.length === 0) {
+    await reply(sender, "Subject: [EAST] Nothing to reject\n\nThere are no pending drafts.");
+    return;
+  }
+  let draft;
+  if (payload.draftId) draft = drafts.find((d) => d.id === payload.draftId);
+  else draft = drafts[drafts.length - 1];
+  if (!draft) {
+    await reply(sender, "Subject: [EAST] Draft not found\n\nDraft id not found.");
+    return;
+  }
+  const dir = path.join(data.ROOT, 'pending', 'rejected');
+  fs.mkdirSync(dir, { recursive: true });
+  const from = path.join(data.ROOT, 'pending', draft.id + '.json');
+  const to = path.join(dir, draft.id + '.json');
+  if (fs.existsSync(from)) fs.renameSync(from, to);
+
+  if (draft.submittedBy && draft.submittedBy !== sender) {
+    await reply(draft.submittedBy, ctx.templates.draftRejectedNotice(draft));
+  }
+  await reply(sender, ctx.templates.draftRejectedNotice(draft));
 }
 
 async function handleEdit(sender, payload, ctx) {

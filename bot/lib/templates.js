@@ -105,6 +105,14 @@ function draftApprovedNotice(draft) {
   ].join('\n');
 }
 
+function draftRejectedNotice(draft) {
+  return [
+    'Subject: [EAST] Talk draft rejected (' + draft.id + ')',
+    '',
+    'Draft ' + draft.id + ' was rejected and will not be published.',
+  ].join('\n');
+}
+
 function slidesAppliedNotice(talk, filename) {
   return [
     'Subject: [EAST] Slides added',
@@ -172,6 +180,7 @@ module.exports = {
   reminder,
   draftNotice,
   draftApprovedNotice,
+  draftRejectedNotice,
   slidesAppliedNotice,
   subscribedNotice,
   unsubscribedNotice,
