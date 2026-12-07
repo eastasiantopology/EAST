@@ -44,8 +44,8 @@ function commitChanges() {
       console.log('No changes to commit.');
       return;
     }
-    execSync('git config user.name "EAST Bot"', { cwd: data.ROOT });
-    execSync('git config user.email "eastasiantopology@gmail.com"', { cwd: data.ROOT });
+    execSync('git config user.name "github-actions[bot]"', { cwd: data.ROOT });
+    execSync('git config user.email "41898282+github-actions[bot]@users.noreply.github.com"', { cwd: data.ROOT });
     execSync('git add -A', { cwd: data.ROOT });
     execSync('git commit -m "bot: auto update"', { cwd: data.ROOT });
     execSync('git push', { cwd: data.ROOT });
