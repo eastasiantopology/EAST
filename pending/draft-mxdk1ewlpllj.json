@@ -1,0 +1,18 @@
+{
+  "id": "draft-mxdk1ewlpllj",
+  "date": null,
+  "label": "",
+  "talks": [
+    {
+      "speaker": "Taketo Sano",
+      "affiliation": "",
+      "homepage": "",
+      "startTime": "",
+      "endTime": "",
+      "title": "y-ified Khovanov homology and knot concordance",
+      "abstract": "Based on my recent work, I will explain how an additional structure on Khovanov homology, namely the e-operator arising from its y-ification, allows us to distinguish Conway mutant knots with identical Khovanov homology and HOMFLY–PT homology, and to detect non-slice knots whose non-sliceness has not been detected by known obstructions from Khovanov homology and knot Floer homology."
+    }
+  ],
+  "submittedBy": "linjian5477@mail.tsinghua.edu.cn",
+  "createdAt": 1796665145781
+}
