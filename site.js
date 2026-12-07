@@ -48,7 +48,7 @@
     const date = new Date();
     return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
   }
-  const meetings = [...data.meetings].sort((a, b) => a.date.localeCompare(b.date));
+  const meetings = [...data.meetings].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
   const talks = meetings.slice().reverse().flatMap(meeting => meeting.talks.map(talk => ({ meeting, talk })));
   const talkUrl = talk => '#talk/' + encodeURIComponent(talk.id);
   const talkName = talk => talk.title || 'Title TBA';

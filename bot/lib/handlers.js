@@ -277,6 +277,12 @@ async function handleApprove(sender, payload, ctx) {
     }
   }
 
+  // A meeting must have a valid date before it can be published.
+  if (!draft.date || !/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) {
+    await reply(sender, "Subject: [EAST] Missing date\n\nThis draft has no valid date, so it cannot be published yet. Reply with: approve, date = YYYY-MM-DD");
+    return;
+  }
+
   const seminar = data.loadSeminar();
   seminar.meetings = seminar.meetings || [];
   let meeting = seminar.meetings.find((m) => m.date === draft.date);
