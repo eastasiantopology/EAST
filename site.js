@@ -131,10 +131,10 @@
     const slots = data.format.slots.map(slot =>
       '<tr><th scope="row">' + esc(slot.speakerRegion) + '</th><td>' + esc(slot.china) + '</td><td>' + esc(slot.japanKorea) + '</td></tr>'
     ).join('');
-    return '<details class="series-times"><summary>Possible Friday time slots</summary><table aria-label="Proposed Friday times by speaker location">' +
+    return '<p class="quiet">If you wish to be added to the email list, please contact any one of the <a href="#organizers">organizers</a>.</p>' +
+      '<details class="series-times"><summary>Possible Friday time slots</summary><table aria-label="Proposed Friday times by speaker location">' +
       '<thead><tr><th scope="col">Speaker based in</th><th scope="col">China <small>(UTC+8)</small></th>' +
-      '<th scope="col">Japan and Korea <small>(UTC+9)</small></th></tr></thead><tbody>' + slots + '</tbody></table></details>' +
-      '<p class="quiet">If you wish to be added to the email list, please contact any one of the organizers.</p>';
+      '<th scope="col">Japan and Korea <small>(UTC+9)</small></th></tr></thead><tbody>' + slots + '</tbody></table></details>';
   }
   function updateMotion() {
     const hero = main.querySelector('.series-hero');
