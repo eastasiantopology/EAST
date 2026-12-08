@@ -57,72 +57,60 @@ function commitChanges() {
 
 async function main() {
   const config = data.loadConfig();
+  const state = data.loadState();
 
-  if (!USER || !PASS) {
+  const intervalHours = (config.settings && config.settings.emailIntervalHours) || 8;
+  const intervalMs = intervalHours * 3600 * 1000;
+  const workDue = !state.lastWorkAt || (Date.now() - state.lastWorkAt) >= intervalMs;
+
+  if (USER && PASS && workDue) {
+    console.log('[main] work due — processing inbox + reminders');
+
+    const transport = mail.makeTransport(USER, PASS);
+    const send = async (to, subject, text) => mail.sendMail(transport, USER, to, subject, text);
+    const reply = async (to, templateStr) => {
+      const { subject, text } = templates.splitMail(templateStr);
+      await send(to, subject, text);
+    };
+    const ctx = {
+      data,
+      config,
+      classify: (email) => llm.classify(LLM_KEY, email),
+      reply,
+      notifyAdmins: async (templateStr) => {
+        const admins = config.admins || [];
+        if (admins.length === 0) return;
+        const { subject, text } = templates.splitMail(templateStr);
+        await send(admins, subject, text);
+      },
+      createIssue,
+      sendToSubscribers: async (subject, text) => {
+        const subs = data.loadSubscribers();
+        if (subs.length === 0) return;
+        await send(subs, subject, text);
+      },
+      templates,
+    };
+
+    await Promise.race([
+      mail.processInbox(USER, PASS, (email) => handlers.handleEmail(email, ctx)),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('processInbox timed out after 90s')), 90000)),
+    ]);
+
+    notify.runReminders(ctx, state);
+
+    state.lastWorkAt = Date.now();
+    data.saveState(state);
+
+    if (typeof transport.close === 'function') transport.close();
+  } else if (USER && PASS) {
+    const mins = Math.round((intervalMs - (Date.now() - state.lastWorkAt)) / 60000);
+    console.log('[main] skipping work (next in ~' + mins + ' min)');
+  } else {
     console.error('GMAIL_ADDRESS / GMAIL_APP_PASSWORD not set; skipping inbox and mail.');
   }
 
-  let transport = null;
-  let send = async () => {};
-  if (USER && PASS) {
-    transport = mail.makeTransport(USER, PASS);
-    send = async (to, subject, text) => mail.sendMail(transport, USER, to, subject, text);
-  }
-
-  const reply = async (to, templateStr) => {
-    const { subject, text } = templates.splitMail(templateStr);
-    await send(to, subject, text);
-  };
-
-  const ctx = {
-    data,
-    config,
-    classify: (email) => llm.classify(LLM_KEY, email),
-    reply,
-    notifyAdmins: async (templateStr) => {
-      const admins = config.admins || [];
-      if (admins.length === 0) return;
-      const { subject, text } = templates.splitMail(templateStr);
-      await send(admins, subject, text);
-    },
-    createIssue,
-    sendToSubscribers: async (subject, text) => {
-      const subs = data.loadSubscribers();
-      if (subs.length === 0) return;
-      await send(subs, subject, text);
-    },
-    templates,
-  };
-
-  if (USER && PASS) {
-    const state = data.loadState();
-    const intervalHours = (config.settings && config.settings.emailIntervalHours) || 8;
-    const intervalMs = intervalHours * 3600 * 1000;
-    const due = !state.lastEmailAt || (Date.now() - state.lastEmailAt) >= intervalMs;
-
-    if (due) {
-      console.log('[main] email processing due — before processInbox');
-      await Promise.race([
-        mail.processInbox(USER, PASS, (email) => handlers.handleEmail(email, ctx)),
-        new Promise((_, rej) => setTimeout(() => rej(new Error('processInbox timed out after 90s')), 90000)),
-      ]);
-      state.lastEmailAt = Date.now();
-      data.saveState(state);
-      console.log('[main] after processInbox');
-    } else {
-      const mins = Math.round((intervalMs - (Date.now() - state.lastEmailAt)) / 60000);
-      console.log('[main] skipping email processing (next check in ~' + mins + ' min)');
-    }
-  }
-
-  notify.runReminders(ctx);
-  console.log('[main] after reminders');
-
-  if (transport && typeof transport.close === 'function') transport.close();
-
-  console.log('[main] before commitChanges');
   commitChanges();
-  console.log('[main] after commitChanges');
 }
 
 main().catch((e) => {

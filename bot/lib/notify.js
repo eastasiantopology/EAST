@@ -9,14 +9,12 @@ function meetingStartMs(meeting) {
   return isNaN(ms) ? null : ms;
 }
 
-function runReminders(ctx) {
+function runReminders(ctx, state) {
   const { data, config, sendToSubscribers } = ctx;
   const seminar = data.loadSeminar();
-  const state = data.loadState();
   state.notified = state.notified || [];
   const leadMs = (config.settings.reminderHours || 48) * 3600 * 1000;
   const now = Date.now();
-  let changed = false;
 
   for (const meeting of seminar.meetings || []) {
     const ms = meetingStartMs(meeting);
@@ -26,11 +24,8 @@ function runReminders(ctx) {
       const { subject, text } = templates.splitMail(templates.reminder(meeting, config.settings || {}));
       sendToSubscribers(subject, text);
       state.notified.push(meeting.date);
-      changed = true;
     }
   }
-
-  if (changed) data.saveState(state);
 }
 
 module.exports = { runReminders };
