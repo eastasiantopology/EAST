@@ -95,12 +95,24 @@ async function main() {
   };
 
   if (USER && PASS) {
-    console.log('[main] before processInbox');
-    await Promise.race([
-      mail.processInbox(USER, PASS, (email) => handlers.handleEmail(email, ctx)),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('processInbox timed out after 90s')), 90000)),
-    ]);
-    console.log('[main] after processInbox');
+    const state = data.loadState();
+    const intervalHours = (config.settings && config.settings.emailIntervalHours) || 8;
+    const intervalMs = intervalHours * 3600 * 1000;
+    const due = !state.lastEmailAt || (Date.now() - state.lastEmailAt) >= intervalMs;
+
+    if (due) {
+      console.log('[main] email processing due — before processInbox');
+      await Promise.race([
+        mail.processInbox(USER, PASS, (email) => handlers.handleEmail(email, ctx)),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('processInbox timed out after 90s')), 90000)),
+      ]);
+      state.lastEmailAt = Date.now();
+      data.saveState(state);
+      console.log('[main] after processInbox');
+    } else {
+      const mins = Math.round((intervalMs - (Date.now() - state.lastEmailAt)) / 60000);
+      console.log('[main] skipping email processing (next check in ~' + mins + ' min)');
+    }
   }
 
   notify.runReminders(ctx);

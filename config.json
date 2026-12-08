@@ -15,6 +15,7 @@
   "settings": {
     "siteUrl": "https://eastasiantopology.github.io/EAST/",
     "reminderHours": 48,
+    "emailIntervalHours": 8,
     "maxSlidesMB": 10,
     "defaultZoom": {
       "joinUrl": "https://us06web.zoom.us/j/84470914825?pwd=Ypdd19cXvaRAjYffG93ejB1Nwi9SWb.1",
