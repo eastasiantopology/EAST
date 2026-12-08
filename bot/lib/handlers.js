@@ -66,6 +66,32 @@ function cleanEmailList(list) {
   return out;
 }
 
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const pad = (n) => String(n).padStart(2, '0');
+const currentYear = () => new Date().getFullYear();
+
+// Normalize a date string to YYYY-MM-DD, or return null.
+function normalizeDate(d) {
+  if (!d) return null;
+  const m = String(d).match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (!m) return null;
+  return m[1] + '-' + pad(parseInt(m[2], 10)) + '-' + pad(parseInt(m[3], 10));
+}
+
+// Deterministic fallback: extract a date from free text ("Dec 11", "December 11, 2026", "11 December", "2026-12-11").
+function fallbackDate(text) {
+  const s = String(text || '');
+  let m = s.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
+  if (m) return m[1] + '-' + pad(+m[2]) + '-' + pad(+m[3]);
+  m = s.match(/\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2})\b/);
+  if (m) return m[3] + '-' + pad(+m[1]) + '-' + pad(+m[2]);
+  m = s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s*,?\s*(20\d{2}))?\b/i);
+  if (m) return (m[3] || String(currentYear())) + '-' + pad(MONTHS[m[1].toLowerCase().slice(0, 3)]) + '-' + pad(+m[2]);
+  m = s.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s*,?\s*(20\d{2}))?\b/i);
+  if (m) return (m[3] || String(currentYear())) + '-' + pad(MONTHS[m[2].toLowerCase().slice(0, 3)]) + '-' + pad(+m[1]);
+  return null;
+}
+
 async function handleEmail(email, ctx) {
   const { data, config, classify, reply, notifyAdmins, createIssue } = ctx;
   const sender = data.normalizeEmail(email.from);
@@ -90,6 +116,15 @@ async function handleEmail(email, ctx) {
 
   const intent = (parsed && parsed.intent) || 'OTHER';
   const payload = (parsed && parsed.payload) || {};
+
+  // Deterministic date fallback (safety net for natural-language dates like "Dec 11").
+  if (intent === 'TALK' || intent === 'ZOOM') {
+    payload.date = normalizeDate(payload.date) || fallbackDate(email.text) || null;
+  } else if (intent === 'APPROVE') {
+    if (!payload.corrections) payload.corrections = {};
+    const d = normalizeDate(payload.corrections.date) || fallbackDate(email.text);
+    if (d) payload.corrections.date = d;
+  }
 
   // OTHER / unrecognized: answer only known people, silently ignore strangers.
   if (intent === 'OTHER') {

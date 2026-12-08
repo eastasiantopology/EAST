@@ -59,6 +59,7 @@ APPROVE:
 { "intent": "APPROVE", "payload": { "draftId": "the id mentioned, else empty string (means latest)", "corrections": {} } }
 // "corrections" (optional): an object containing ONLY the fields the sender explicitly asks to change.
 // Allowed keys: date, label, speaker, affiliation, homepage, startTime, endTime, title, abstract.
+// IMPORTANT: if the approval email mentions a date — e.g. "approve, Dec 11", "approve, December 11", "approve, date = 2026-12-11", "approve for 11 Dec" — extract it into corrections.date as YYYY-MM-DD.
 
 REJECT:
 { "intent": "REJECT", "payload": { "draftId": "the id mentioned, else empty string (means latest)" } }
@@ -75,14 +76,18 @@ OTHER:
 
 Rules:
 - Times: convert any stated local time to China time (UTC+8) in 24-hour HH:MM. If the email says "19:00 China / 20:00 Japan & Korea", use 19:00.
-- Dates: convert "December 11", "Dec 11", "12/11", or "next Thursday" (when inferable) to YYYY-MM-DD. If ambiguous, use null.
+- Dates: the meeting date. Convert natural language to YYYY-MM-DD. Examples:
+  "December 11", "Dec 11", "11 Dec", "11 December", "December 11, 2026" => "2026-12-11".
+  "2026-12-11", "12/11/2026" => "2026-12-11".
+  "next Friday" / "this Friday" => the upcoming Friday relative to TODAY.
+  Infer the year from TODAY (use TODAY's year) whenever the year is not stated. If truly ambiguous, use null.
 - Math: preserve math in LaTeX. Convert plain text like "Diff^+(S^4)", "R_+(S^4)", "S^4", "SO(5)" into $...$ LaTeX, e.g. $\\mathrm{Diff}^+(S^4)$, $\\mathcal{R}^+(S^4)$, $S^4$, $\\mathrm{SO}(5)$.
 - Do NOT invent information. Use empty string or null for anything missing.
 - Output valid JSON only.`;
 
 async function classify(llmKey, email) {
   if (!llmKey) throw new Error('LLM_API_KEY is not set');
-  const user = 'SENDER: ' + email.from + '\nSUBJECT: ' + email.subject + '\n\nBODY:\n' + email.text;
+  const user = 'TODAY: ' + new Date().toISOString().slice(0, 10) + '\nSENDER: ' + email.from + '\nSUBJECT: ' + email.subject + '\n\nBODY:\n' + email.text;
 
   const res = await fetch('https://api.deepseek.com/chat/completions', {
     method: 'POST',
