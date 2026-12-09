@@ -30,6 +30,10 @@ function saveSubscribers(list) {
   writeJSON('subscribers.json', list);
 }
 
+function loadAudience() {
+  return readJSON('audience.json', []);
+}
+
 function loadState() {
   return readJSON('bot/state.json', { notified: [] });
 }
@@ -70,6 +74,7 @@ module.exports = {
   loadConfig,
   loadSubscribers,
   saveSubscribers,
+  loadAudience,
   loadState,
   saveState,
   loadSeminar,

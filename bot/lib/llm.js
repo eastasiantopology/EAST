@@ -50,6 +50,7 @@ SLIDES:
 
 SUBSCRIBE:
 { "intent": "SUBSCRIBE", "payload": { "emails": ["a@b.com"] } }
+// empty emails array means the sender subscribes themself.
 
 UNSUBSCRIBE:
 { "intent": "UNSUBSCRIBE", "payload": { "emails": ["a@b.com"] } }

@@ -100,11 +100,13 @@ async function handleEmail(email, ctx) {
   const subscribers = data.loadSubscribers();
   const isSubscriber = subscribers.includes(sender);
 
-  // Fast path: a bare "unsubscribe" reply always means self-unsubscribe.
+  // Fast path: bare "subscribe" / "unsubscribe" (self) without needing the LLM.
   const rawText = (email.text || '').trim().toLowerCase();
   let parsed;
   if (/^(unsubscribe|退订|取消订阅)\s*$/i.test(rawText)) {
     parsed = { intent: 'UNSUBSCRIBE', payload: { emails: [] } };
+  } else if (/^(subscribe|订阅)\s*$/i.test(rawText)) {
+    parsed = { intent: 'SUBSCRIBE', payload: { emails: [] } };
   } else {
     try {
       parsed = await classify(email);
@@ -136,8 +138,18 @@ async function handleEmail(email, ctx) {
   switch (intent) {
     case 'TALK':
     case 'SLIDES':
-    case 'SUBSCRIBE':
       allowed = isOrganizer || isAdmin;
+      break;
+    case 'SUBSCRIBE':
+      if ((payload.emails || []).length === 0) {
+        // self-subscribe: organizer/admin, in the audience whitelist, or replying to a notification.
+        const audience = data.loadAudience();
+        const isReply = !!(email.inReplyTo || email.references || /^re:/i.test(email.subject || ''));
+        allowed = isOrganizer || isAdmin || audience.includes(sender) || isReply;
+      } else {
+        // adding others: organizer/admin only
+        allowed = isOrganizer || isAdmin;
+      }
       break;
     case 'UNSUBSCRIBE':
       // removing others requires admin; removing self requires being a subscriber (or organizer/admin).
@@ -257,15 +269,20 @@ async function handleSlides(sender, payload, email, ctx) {
 async function handleSubscribe(sender, payload, ctx) {
   const { data, reply } = ctx;
   const emails = cleanEmailList(payload.emails);
-  if (emails.length === 0) {
-    await reply(sender, "Subject: [EAST] Subscribe\n\nNo valid email address found. Example: subscribe someone@example.com");
+  // empty email list = self-subscribe (the sender subscribes themself)
+  const addList = emails.length > 0 ? emails : [sender];
+  const list = data.loadSubscribers();
+  const added = [];
+  for (const em of addList) {
+    if (!list.includes(em)) { list.push(em); added.push(em); }
+  }
+  if (added.length === 0) {
+    await reply(sender, "Subject: [EAST] Subscribe\n\nYou are already on the mailing list.");
     return;
   }
-  const list = data.loadSubscribers();
-  for (const em of emails) if (!list.includes(em)) list.push(em);
   list.sort();
   data.saveSubscribers(list);
-  await reply(sender, ctx.templates.subscribedNotice(emails));
+  await reply(sender, ctx.templates.subscribedNotice(added));
 }
 
 async function handleUnsubscribe(sender, payload, ctx) {

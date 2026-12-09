@@ -65,6 +65,8 @@ async function processInbox(user, pass, onMessage) {
         from: (parsed.from && parsed.from.value && parsed.from.value[0] && parsed.from.value[0].address) || '',
         subject: parsed.subject || '',
         text: (parsed.text || '').toString(),
+        inReplyTo: parsed.inReplyTo || '',
+        references: Array.isArray(parsed.references) ? parsed.references.join(' ') : (parsed.references || ''),
         attachments: (parsed.attachments || []).map((a) => ({
           filename: a.filename,
           contentType: a.contentType,
