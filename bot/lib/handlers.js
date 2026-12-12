@@ -180,7 +180,7 @@ async function handleEmail(email, ctx) {
       await handleSlides(sender, payload, email, ctx);
       break;
     case 'RECORDING':
-      await recordings.handleRecording(ctx, sender, payload);
+      await recordings.handleRecording(ctx, sender, payload, email);
       break;
     case 'SUBSCRIBE':
       await handleSubscribe(sender, payload, ctx);

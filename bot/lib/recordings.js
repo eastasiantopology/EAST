@@ -101,23 +101,18 @@ function findTalkBySpeaker(seminar, name) {
   return null;
 }
 
-// Handle a "recording" email: download from link, upload to YouTube, update the site.
-async function handleRecording(ctx, sender, payload) {
+// Handle a "recording" email: download video from link, upload to YouTube,
+// and (if a slides attachment is present) also attach the slides — then update the site.
+async function handleRecording(ctx, sender, payload, email) {
   const { data, reply, config } = ctx;
   const settings = config.settings || {};
   const privacyStatus = (settings.recordings && settings.recordings.privacyStatus) || 'unlisted';
 
   const link = String(payload.link || '').trim();
-  if (!link) {
-    await reply(sender, 'Subject: [EAST] Recording\n\nPlease include a link to the video file (Google Drive / Dropbox / direct link).');
-    return;
-  }
+  const hasAttachment = email && email.attachments && email.attachments.length > 0;
 
-  const clientId = process.env.YOUTUBE_CLIENT_ID;
-  const clientSecret = process.env.YOUTUBE_CLIENT_SECRET;
-  const refreshToken = process.env.YOUTUBE_REFRESH_TOKEN;
-  if (!clientId || !clientSecret || !refreshToken) {
-    await reply(sender, 'Subject: [EAST] Recording\n\nYouTube credentials are not configured yet.');
+  if (!link && !hasAttachment) {
+    await reply(sender, 'Subject: [EAST] Recording\n\nPlease include a video link and/or a slides attachment.');
     return;
   }
 
@@ -128,31 +123,64 @@ async function handleRecording(ctx, sender, payload) {
     return;
   }
 
-  const title = plainText(talk.title) ? plainText(talk.title) + ' — ' + talk.speaker : talk.speaker;
-  const description = [
-    'Speaker: ' + talk.speaker + (talk.affiliation ? ' (' + talk.affiliation + ')' : ''),
-    talk.abstract ? '\n\nAbstract:\n' + plainText(talk.abstract) : '',
-    '\n\nEast Asian Seminar on Topology (EAST)\n' + (settings.siteUrl || ''),
-  ].join('');
+  const results = [];
 
-  const dest = path.join(data.ROOT, 'tmp', 'recording-' + Date.now() + '.mp4');
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-
-  try {
-    console.log('[recordings] downloading from link');
-    await downloadFromLink(link, dest);
-    console.log('[recordings] uploading to YouTube');
-    const accessToken = await getAccessToken(clientId, clientSecret, refreshToken);
-    const videoId = await uploadToYouTube(accessToken, dest, title, description, privacyStatus);
-    talk.youtube = 'https://youtu.be/' + videoId;
-    data.saveSeminar(seminar);
-    await reply(sender, 'Subject: [EAST] Recording uploaded\n\nThe recording is now on YouTube:\nhttps://youtu.be/' + videoId + '\n\nThe website has been updated.');
-  } catch (e) {
-    console.error('[recordings] error:', e.message);
-    await reply(sender, 'Subject: [EAST] Recording failed\n\nCould not upload the recording: ' + e.message);
-  } finally {
-    try { if (fs.existsSync(dest)) fs.unlinkSync(dest); } catch {}
+  // 1. slides attachment (if any)
+  if (hasAttachment) {
+    const att = email.attachments[0];
+    const maxBytes = (settings.maxSlidesMB || 10) * 1024 * 1024;
+    if (att.content && att.content.length > maxBytes) {
+      results.push('Slides skipped (attachment too large)');
+    } else {
+      try {
+        const filename = data.sanitizeFilename(att.filename);
+        const rel = 'assets/slides/' + filename;
+        const dest = path.join(data.ROOT, rel);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, att.content);
+        talk.slides = rel;
+        results.push('Slides added: ' + filename);
+      } catch (e) {
+        results.push('Slides failed: ' + e.message);
+      }
+    }
   }
+
+  // 2. video link (if any)
+  if (link) {
+    const clientId = process.env.YOUTUBE_CLIENT_ID;
+    const clientSecret = process.env.YOUTUBE_CLIENT_SECRET;
+    const refreshToken = process.env.YOUTUBE_REFRESH_TOKEN;
+    if (!clientId || !clientSecret || !refreshToken) {
+      results.push('Video upload skipped (YouTube credentials not configured)');
+    } else {
+      const title = plainText(talk.title) ? plainText(talk.title) + ' — ' + talk.speaker : talk.speaker;
+      const description = [
+        'Speaker: ' + talk.speaker + (talk.affiliation ? ' (' + talk.affiliation + ')' : ''),
+        talk.abstract ? '\n\nAbstract:\n' + plainText(talk.abstract) : '',
+        '\n\nEast Asian Seminar on Topology (EAST)\n' + (settings.siteUrl || ''),
+      ].join('');
+      const dest = path.join(data.ROOT, 'tmp', 'recording-' + Date.now() + '.mp4');
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      try {
+        console.log('[recordings] downloading from link');
+        await downloadFromLink(link, dest);
+        console.log('[recordings] uploading to YouTube');
+        const accessToken = await getAccessToken(clientId, clientSecret, refreshToken);
+        const videoId = await uploadToYouTube(accessToken, dest, title, description, privacyStatus);
+        talk.youtube = 'https://youtu.be/' + videoId;
+        results.push('Video uploaded: https://youtu.be/' + videoId);
+      } catch (e) {
+        console.error('[recordings] error:', e.message);
+        results.push('Video upload failed: ' + e.message);
+      } finally {
+        try { if (fs.existsSync(dest)) fs.unlinkSync(dest); } catch {}
+      }
+    }
+  }
+
+  data.saveSeminar(seminar);
+  await reply(sender, 'Subject: [EAST] Recording update\n\n' + results.join('\n') + '\n\nThe website has been updated.');
 }
 
 module.exports = { handleRecording };
