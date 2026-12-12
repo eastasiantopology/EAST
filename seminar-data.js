@@ -97,7 +97,7 @@ window.SEMINAR = {
           "durationMinutes": 45,
           "slides": "",
           "papers": [],
-          "youtube": "",
+          "youtube": "https://youtu.be/AZCJNGm03ZA",
           "bilibili": ""
         },
         {
