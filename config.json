@@ -21,6 +21,10 @@
       "joinUrl": "https://us06web.zoom.us/j/84470914825?pwd=Ypdd19cXvaRAjYffG93ejB1Nwi9SWb.1",
       "meetingId": "844 7091 4825",
       "passcode": "705040"
+    },
+    "recordings": {
+      "shareTokens": ["95eefbab41d448528cc6"],
+      "privacyStatus": "unlisted"
     }
   }
 }
