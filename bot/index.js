@@ -8,6 +8,7 @@ const mail = require('./lib/mail');
 const templates = require('./lib/templates');
 const handlers = require('./lib/handlers');
 const notify = require('./lib/notify');
+const recordings = require('./lib/recordings');
 
 const USER = process.env.GMAIL_ADDRESS || '';
 const PASS = process.env.GMAIL_APP_PASSWORD || '';
@@ -98,6 +99,8 @@ async function main() {
     ]);
 
     notify.runReminders(ctx, state);
+
+    await recordings.syncYouTube(ctx, state);
 
     state.lastWorkAt = Date.now();
     data.saveState(state);

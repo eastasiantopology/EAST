@@ -101,6 +101,82 @@ function findTalkBySpeaker(seminar, name) {
   return null;
 }
 
+async function getUploadsPlaylistId(accessToken, handle) {
+  const h = String(handle || '').replace(/^@/, '');
+  const res = await fetch('https://www.googleapis.com/youtube/v3/channels?part=contentDetails&forHandle=' + encodeURIComponent(h), {
+    headers: { 'Authorization': 'Bearer ' + accessToken },
+  });
+  const j = await res.json();
+  if (!res.ok || !j.items || j.items.length === 0) {
+    throw new Error('channel not found: ' + JSON.stringify(j).slice(0, 200));
+  }
+  return j.items[0].contentDetails.relatedPlaylists.uploads;
+}
+
+async function listRecentVideos(accessToken, uploadsPlaylistId, max = 20) {
+  const res = await fetch('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=' + encodeURIComponent(uploadsPlaylistId) + '&maxResults=' + max, {
+    headers: { 'Authorization': 'Bearer ' + accessToken },
+  });
+  const j = await res.json();
+  if (!res.ok) throw new Error('list videos failed: ' + JSON.stringify(j).slice(0, 200));
+  return (j.items || []).map((item) => ({
+    videoId: item.snippet.resourceId.videoId,
+    title: item.snippet.title,
+  }));
+}
+
+function findTalkByVideoTitle(seminar, title) {
+  const t = norm(title);
+  let best = null;
+  for (const meeting of seminar.meetings || []) {
+    for (const talk of meeting.talks || []) {
+      const ts = norm(talk.speaker);
+      if (ts && t.includes(ts)) return talk;
+      const tn = norm(plainText(talk.title));
+      if (tn && tn.length > 6 && t.includes(tn)) best = best || talk;
+    }
+  }
+  return best;
+}
+
+// Poll the YouTube channel for newly uploaded videos and link them to talks.
+async function syncYouTube(ctx, state) {
+  const { data, config } = ctx;
+  const settings = config.settings || {};
+  const handle = (settings.youtube && settings.youtube.channelHandle) || (settings.recordings && settings.recordings.channelHandle) || '';
+  if (!handle) return;
+
+  const clientId = process.env.YOUTUBE_CLIENT_ID;
+  const clientSecret = process.env.YOUTUBE_CLIENT_SECRET;
+  const refreshToken = process.env.YOUTUBE_REFRESH_TOKEN;
+  if (!clientId || !clientSecret || !refreshToken) {
+    console.log('[youtube-sync] credentials not set; skipping');
+    return;
+  }
+
+  state.syncedVideos = state.syncedVideos || [];
+  const seminar = data.loadSeminar();
+  try {
+    const accessToken = await getAccessToken(clientId, clientSecret, refreshToken);
+    const uploadsId = await getUploadsPlaylistId(accessToken, handle);
+    const videos = await listRecentVideos(accessToken, uploadsId, 20);
+    let changed = false;
+    for (const v of videos) {
+      if (state.syncedVideos.includes(v.videoId)) continue;
+      const talk = findTalkByVideoTitle(seminar, v.title);
+      if (talk && !talk.youtube) {
+        talk.youtube = 'https://youtu.be/' + v.videoId;
+        console.log('[youtube-sync] matched video "' + v.title + '" -> ' + talk.speaker);
+        changed = true;
+      }
+      state.syncedVideos.push(v.videoId);
+    }
+    if (changed) data.saveSeminar(seminar);
+  } catch (e) {
+    console.log('[youtube-sync] error:', e.message);
+  }
+}
+
 // Handle a "recording" email: download video from link, upload to YouTube,
 // and (if a slides attachment is present) also attach the slides — then update the site.
 async function handleRecording(ctx, sender, payload, email) {
@@ -183,4 +259,4 @@ async function handleRecording(ctx, sender, payload, email) {
   await reply(sender, 'Subject: [EAST] Recording update\n\n' + results.join('\n') + '\n\nThe website has been updated.');
 }
 
-module.exports = { handleRecording };
+module.exports = { handleRecording, syncYouTube };

@@ -24,6 +24,9 @@
     },
     "recordings": {
       "privacyStatus": "unlisted"
+    },
+    "youtube": {
+      "channelHandle": "@EastAsianSeminaronTopology"
     }
   }
 }
