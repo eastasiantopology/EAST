@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const recordings = require('./recordings');
 
 function draftsDir(data) {
   return path.join(data.ROOT, 'pending');
@@ -138,6 +139,7 @@ async function handleEmail(email, ctx) {
   switch (intent) {
     case 'TALK':
     case 'SLIDES':
+    case 'RECORDING':
       allowed = isOrganizer || isAdmin;
       break;
     case 'SUBSCRIBE':
@@ -176,6 +178,9 @@ async function handleEmail(email, ctx) {
       break;
     case 'SLIDES':
       await handleSlides(sender, payload, email, ctx);
+      break;
+    case 'RECORDING':
+      await recordings.handleRecording(ctx, sender, payload);
       break;
     case 'SUBSCRIBE':
       await handleSubscribe(sender, payload, ctx);

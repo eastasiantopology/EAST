@@ -7,13 +7,14 @@ Respond ONLY with a valid JSON object. Choose exactly one intent:
 
 1. "TALK"        — the sender provides information about one or more seminar talks (new or update).
 2. "SLIDES"      — the sender provides slides (a link or an attachment) for an existing talk.
-3. "SUBSCRIBE"   — the sender wants to add one or more email addresses to the mailing list.
-4. "UNSUBSCRIBE" — the sender wants to remove email address(es) from the mailing list.
-5. "APPROVE"     — the sender approves a pending talk draft (may include corrections to apply before publishing).
-6. "REJECT"      — the sender rejects/discards a pending talk draft.
-7. "ZOOM"        — the sender updates the Zoom link / meeting id / passcode for a specific meeting.
-8. "EDIT"        — the sender requests a change to the website itself (not talk content).
-9. "OTHER"       — anything else (questions, greetings, spam).
+3. "RECORDING"   — the sender provides a link to a talk recording (video) to be uploaded to YouTube.
+4. "SUBSCRIBE"   — the sender wants to add one or more email addresses to the mailing list.
+5. "UNSUBSCRIBE" — the sender wants to remove email address(es) from the mailing list.
+6. "APPROVE"     — the sender approves a pending talk draft (may include corrections to apply before publishing).
+7. "REJECT"      — the sender rejects/discards a pending talk draft.
+8. "ZOOM"        — the sender updates the Zoom link / meeting id / passcode for a specific meeting.
+9. "EDIT"        — the sender requests a change to the website itself (not talk content).
+10. "OTHER"       — anything else (questions, greetings, spam).
 
 Return this shape per intent:
 
@@ -45,6 +46,16 @@ SLIDES:
     "date": "YYYY-MM-DD, else empty string",
     "link": "URL if slides are a link, else empty string",
     "attachment": "filename if slides are attached, else empty string"
+  }
+}
+
+RECORDING:
+{
+  "intent": "RECORDING",
+  "payload": {
+    "speaker": "speaker name of the talk, else empty string",
+    "date": "YYYY-MM-DD, else empty string",
+    "link": "the download link to the video (Google Drive / Dropbox / direct), else empty string"
   }
 }
 
