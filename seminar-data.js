@@ -25,7 +25,7 @@ window.SEMINAR = {
   },
   "channels": {
     "youtube": "https://www.youtube.com/@EastAsianSeminaronTopology",
-    "bilibili": ""
+    "bilibili": "https://space.bilibili.com/1818181702"
   },
   "organizers": [
     {
@@ -98,7 +98,7 @@ window.SEMINAR = {
           "slides": "",
           "papers": [],
           "youtube": "https://youtu.be/AZCJNGm03ZA",
-          "bilibili": ""
+          "bilibili": "https://www.bilibili.com/video/BV1hvCyzuEZv/"
         },
         {
           "id": "2026-12-11-kang",
@@ -114,7 +114,7 @@ window.SEMINAR = {
           "slides": "",
           "papers": [],
           "youtube": "https://youtu.be/j2d9h2oXo9E",
-          "bilibili": ""
+          "bilibili": "https://www.bilibili.com/video/BV1e8CyzkE8Q/"
         }
       ]
     }
