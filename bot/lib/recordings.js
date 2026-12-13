@@ -29,6 +29,12 @@ function normalizeLink(link) {
   return l;
 }
 
+function normalizeBilibiliLink(link) {
+  const m = String(link || '').match(/(BV[0-9A-Za-z]+)/);
+  if (m) return 'https://www.bilibili.com/video/' + m[1];
+  return String(link || '').trim();
+}
+
 async function downloadFromLink(link, dest) {
   const url = normalizeLink(link);
   const res = await fetch(url, { redirect: 'follow' });
@@ -224,33 +230,39 @@ async function handleRecording(ctx, sender, payload, email) {
 
   // 2. video link (if any)
   if (link) {
-    const clientId = process.env.YOUTUBE_CLIENT_ID;
-    const clientSecret = process.env.YOUTUBE_CLIENT_SECRET;
-    const refreshToken = process.env.YOUTUBE_REFRESH_TOKEN;
-    if (!clientId || !clientSecret || !refreshToken) {
-      results.push('Video upload skipped (YouTube credentials not configured)');
+    if (/bilibili\.com\/video\//i.test(link)) {
+      // Bilibili video link: just store it on the talk (no upload needed).
+      talk.bilibili = normalizeBilibiliLink(link);
+      results.push('Bilibili link added: ' + talk.bilibili);
     } else {
-      const title = plainText(talk.title) ? plainText(talk.title) + ' — ' + talk.speaker : talk.speaker;
-      const description = [
-        'Speaker: ' + talk.speaker + (talk.affiliation ? ' (' + talk.affiliation + ')' : ''),
-        talk.abstract ? '\n\nAbstract:\n' + plainText(talk.abstract) : '',
-        '\n\nEast Asian Seminar on Topology (EAST)\n' + (settings.siteUrl || ''),
-      ].join('');
-      const dest = path.join(data.ROOT, 'tmp', 'recording-' + Date.now() + '.mp4');
-      fs.mkdirSync(path.dirname(dest), { recursive: true });
-      try {
-        console.log('[recordings] downloading from link');
-        await downloadFromLink(link, dest);
-        console.log('[recordings] uploading to YouTube');
-        const accessToken = await getAccessToken(clientId, clientSecret, refreshToken);
-        const videoId = await uploadToYouTube(accessToken, dest, title, description, privacyStatus);
-        talk.youtube = 'https://youtu.be/' + videoId;
-        results.push('Video uploaded: https://youtu.be/' + videoId);
-      } catch (e) {
-        console.error('[recordings] error:', e.message);
-        results.push('Video upload failed: ' + e.message);
-      } finally {
-        try { if (fs.existsSync(dest)) fs.unlinkSync(dest); } catch {}
+      const clientId = process.env.YOUTUBE_CLIENT_ID;
+      const clientSecret = process.env.YOUTUBE_CLIENT_SECRET;
+      const refreshToken = process.env.YOUTUBE_REFRESH_TOKEN;
+      if (!clientId || !clientSecret || !refreshToken) {
+        results.push('Video upload skipped (YouTube credentials not configured)');
+      } else {
+        const title = plainText(talk.title) ? plainText(talk.title) + ' — ' + talk.speaker : talk.speaker;
+        const description = [
+          'Speaker: ' + talk.speaker + (talk.affiliation ? ' (' + talk.affiliation + ')' : ''),
+          talk.abstract ? '\n\nAbstract:\n' + plainText(talk.abstract) : '',
+          '\n\nEast Asian Seminar on Topology (EAST)\n' + (settings.siteUrl || ''),
+        ].join('');
+        const dest = path.join(data.ROOT, 'tmp', 'recording-' + Date.now() + '.mp4');
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        try {
+          console.log('[recordings] downloading from link');
+          await downloadFromLink(link, dest);
+          console.log('[recordings] uploading to YouTube');
+          const accessToken = await getAccessToken(clientId, clientSecret, refreshToken);
+          const videoId = await uploadToYouTube(accessToken, dest, title, description, privacyStatus);
+          talk.youtube = 'https://youtu.be/' + videoId;
+          results.push('Video uploaded: https://youtu.be/' + videoId);
+        } catch (e) {
+          console.error('[recordings] error:', e.message);
+          results.push('Video upload failed: ' + e.message);
+        } finally {
+          try { if (fs.existsSync(dest)) fs.unlinkSync(dest); } catch {}
+        }
       }
     }
   }

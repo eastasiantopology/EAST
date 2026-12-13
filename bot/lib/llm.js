@@ -55,7 +55,7 @@ RECORDING:
   "payload": {
     "speaker": "speaker name of the talk, else empty string",
     "date": "YYYY-MM-DD, else empty string",
-    "link": "the download link to the video (Google Drive / Dropbox / direct), else empty string"
+    "link": "the video link: a downloadable link (Google Drive / Dropbox / direct), or a Bilibili video URL (bilibili.com/video/...)"
   }
 }
 
