@@ -169,7 +169,7 @@
       '<button type="button" class="motion-control">Play animation</button></section>' +
       '<section id="schedule" class="wrap next-section" tabindex="-1"><div class="section-head"><h2 class="block-title">Next meeting</h2>' +
       '<a class="subtle-link" href="#archive">All talks</a></div>' +
-      (next ? meetingCard(next) : '<p class="empty">Because 2026 December 25 is a holiday, the next meeting will be on 2026 January 8, hosted by JungHwan Park. Details to be announced.</p>') +
+      (next ? meetingCard(next) : '<p class="empty">' + esc(data.nextMeetingNote || 'The next meeting has yet to be announced.') + '</p>') +
       meetingFormat() + '</section>';
   }
   function archiveRow({ meeting, talk }, showSchedule = false) {
