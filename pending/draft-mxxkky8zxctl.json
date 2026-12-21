@@ -1,0 +1,18 @@
+{
+  "id": "draft-mxxkky8zxctl",
+  "date": "2027-01-08",
+  "label": "",
+  "talks": [
+    {
+      "speaker": "Yi Sha",
+      "affiliation": "Peking University",
+      "homepage": "",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "title": "Obstructions to Homotopy Coherent Actions on 4-Manifolds",
+      "abstract": "Let $G$ be a group and $X$ be a smooth manifold. A homotopy class $f\\in[BG,B\\mathrm{Diff}(X)]$ is called a (smooth) homotopy coherent $G$-action on $X$. This notion arises naturally in situations where genuine group actions are too rigid and algebraic identities are replaced by coherent systems of homotopies. There are two natural questions concern about the homotopy coherent actions. One is realization problem, asking that whether finite subgroups of mapping class groups can be realized as homotopy coherent group actions on manifolds. Another one is extension problem, asking whether a genuine group action on the boundary could extend as a homotopy coherent group action on the whole manifold.\n\nIn this talk, I will first survey recent progress on these questions, and then present our result concerning $\\mathbb{Z}/2$-actions and $S^1$-actions. We make use of twist family spin and spin$^c$ structures and the family Seiberg-Witten theory. If time permits, we will also discuss the difference between homotoppy coherent actions and genuine actions. This is joint work with Yujie Lin."
+    }
+  ],
+  "submittedBy": "linjian5477@mail.tsinghua.edu.cn",
+  "createdAt": 1797875380835
+}
