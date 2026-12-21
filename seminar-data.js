@@ -118,5 +118,6 @@ window.SEMINAR = {
         }
       ]
     }
-  ]
+  ],
+  "nextMeetingNote": "Because 2026 December 25 is a holiday, the next meeting will be on 2026 January 8, hosted by JungHwan Park. Details to be announced."
 };
