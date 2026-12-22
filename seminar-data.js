@@ -123,7 +123,7 @@ window.SEMINAR = {
       "date": "2027-01-08",
       "label": "Seminar meeting",
       "orderConfirmed": false,
-      "host": "JungHwan Park",
+      "host": "Masaki Taniguchi",
       "time": "10:00–11:00",
       "timeZone": "China (UTC+8) · 11:00–12:00 Japan & Korea (UTC+9)",
       "joinUrl": "https://us06web.zoom.us/j/84470914825?pwd=Ypdd19cXvaRAjYffG93ejB1Nwi9SWb.1",
@@ -149,5 +149,5 @@ window.SEMINAR = {
       ]
     }
   ],
-  "nextMeetingNote": "Because 2026 December 25 is a holiday, the next meeting will be on 2026 January 8, hosted by JungHwan Park. Details to be announced."
+  "nextMeetingNote": "Because 2026 December 25 is a holiday, the next meeting will be on 2026 January 8, hosted by Masaki Taniguchi. Details to be announced."
 };
