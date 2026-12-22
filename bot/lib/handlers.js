@@ -213,6 +213,7 @@ async function handleTalk(sender, payload, ctx) {
     homepage: t.homepage || '',
     startTime: t.startTime || '',
     endTime: t.endTime || '',
+    timeZone: t.timeZone || '',
     title: t.title || '',
     abstract: t.abstract || '',
   }));
@@ -370,6 +371,7 @@ async function handleApprove(sender, payload, ctx) {
         homepage: t.homepage || existing.homepage,
         startTime: t.startTime || existing.startTime,
         endTime: t.endTime || existing.endTime,
+        timeZone: t.timeZone || existing.timeZone,
         title: t.title || existing.title,
         abstract: t.abstract || existing.abstract,
       });
@@ -383,6 +385,7 @@ async function handleApprove(sender, payload, ctx) {
         abstract: t.abstract || '',
         startTime: t.startTime || '',
         endTime: t.endTime || '',
+        timeZone: t.timeZone || '',
         durationMinutes: 45,
         slides: '',
         papers: [],

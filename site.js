@@ -95,19 +95,46 @@
     if (!talk.startTime && !talk.endTime) return 'Time TBA';
     return esc(talk.startTime || 'TBA') + '–' + esc(talk.endTime || 'TBA');
   }
-  function agendaTime(talk) {
+  function addHours(hhmm, hours) {
+    if (!hhmm) return '';
+    const m = String(hhmm).match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return '';
+    const total = ((parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + hours * 60) % 1440 + 1440) % 1440;
+    return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+  }
+  function timeInZone(dateStr, hhmm, zone) {
+    if (!hhmm || !zone || !dateStr) return '';
+    const d = new Date(dateStr + 'T' + hhmm + ':00+08:00');
+    if (isNaN(d)) return '';
+    try {
+      return new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+    } catch { return ''; }
+  }
+  function zoneLabel(zone) {
+    return String(zone || '').split('/').pop().replace(/_/g, ' ');
+  }
+  function agendaTime(talk, meeting) {
     if (!talk.startTime && !talk.endTime) return 'Time TBA';
     const primary = esc(talk.startTime || 'TBA') + '–' + esc(talk.endTime || 'TBA');
-    return primary + ' China' + (talk.altTime ? ' · ' + esc(talk.altTime) : '');
+    let out = primary + ' China';
+    const js = addHours(talk.startTime, 1);
+    const je = addHours(talk.endTime, 1);
+    if (js && je) out += ' · ' + js + '–' + je + ' Japan & Korea';
+    if (talk.timeZone && meeting && meeting.date) {
+      const rs = timeInZone(meeting.date, talk.startTime, talk.timeZone);
+      const re = timeInZone(meeting.date, talk.endTime, talk.timeZone);
+      if (rs && re) out += ' · ' + rs + '–' + re + ' ' + zoneLabel(talk.timeZone);
+    }
+    return out;
   }
-  function agendaTalk(talk) {
+  function agendaTalk(talk, meeting) {
     const url = allowedUrl(talk.homepage);
     const name = esc(speakerName(talk));
     const identity = url ? '<a class="text-icon" href="' + url + '" aria-label="Personal homepage of ' + name + '">' + name + ' ' + icon('external') + '</a>' : name;
     return '<div class="agenda-talk"><div class="agenda-content"><h4 class="agenda-speaker">' + identity + '</h4>' +
       (talk.affiliation ? '<p class="agenda-affiliation">' + esc(talk.affiliation) + '</p>' : '') +
       '<p class="agenda-title"><a href="' + talkUrl(talk) + '">' + esc(talkName(talk)) + '</a></p>' + abstractDisclosure(talk) +
-      '</div><div class="agenda-time"><strong>' + agendaTime(talk) + '</strong>' +
+      '</div><div class="agenda-time"><strong>' + agendaTime(talk, meeting) + '</strong>' +
       (talk.durationMinutes > 0 ? '<span class="agenda-duration">' + esc(talk.durationMinutes) + ' min</span>' : '') + '</div></div>';
   }
   function meetingCard(meeting) {
@@ -119,7 +146,7 @@
         intermission = '<div class="agenda-break">' + range + '<span>Break and discussion</span> <span class="agenda-duration">' +
           esc(meeting.breakMinutes) + ' min</span></div>';
       }
-      return agendaTalk(talk) + intermission;
+      return agendaTalk(talk, meeting) + intermission;
     }).join('');
     const pendingOrder = meeting.orderConfirmed === false && !meeting.talks.some(talk => talk.startTime || talk.endTime);
     return '<article class="agenda"><header class="agenda-header"><div class="agenda-heading"><h3>' + esc(meeting.label || 'Seminar meeting') +

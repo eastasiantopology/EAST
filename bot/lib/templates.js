@@ -20,15 +20,33 @@ function formatDate(dateStr) {
   return new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
 }
 
-function talkTime(talk) {
+function addHours(hhmm, hours) {
+  if (!hhmm) return '';
+  const m = String(hhmm).match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return '';
+  const total = ((parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + hours * 60) % 1440 + 1440) % 1440;
+  return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+}
+
+function talkTime(talk, meeting) {
   const range = [talk.startTime, talk.endTime].filter(Boolean).join('\u2013');
   if (!range) return 'Time TBA';
-  return range + ' China' + (talk.altTime ? ' \u00b7 ' + talk.altTime : '');
+  let out = range + ' China';
+  const js = addHours(talk.startTime, 1);
+  const je = addHours(talk.endTime, 1);
+  if (js && je) out += ' \u00b7 ' + js + '\u2013' + je + ' Japan & Korea';
+  if (talk.timeZone && meeting && meeting.date) {
+    try {
+      const f = (hhmm) => new Intl.DateTimeFormat('en-GB', { timeZone: talk.timeZone, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(meeting.date + 'T' + hhmm + ':00+08:00'));
+      out += ' \u00b7 ' + f(talk.startTime) + '\u2013' + f(talk.endTime) + ' ' + String(talk.timeZone).split('/').pop().replace(/_/g, ' ');
+    } catch {}
+  }
+  return out;
 }
 
 function programme(meeting) {
   const rows = (meeting.talks || []).map((t, i) => {
-    return 'Talk ' + (i + 1) + ' \u00b7 ' + talkTime(t) + '\n' +
+    return 'Talk ' + (i + 1) + ' \u00b7 ' + talkTime(t, meeting) + '\n' +
       (t.speaker || 'Speaker TBA') + (t.affiliation ? ' (' + t.affiliation + ')' : '') + '\n' +
       (t.title || 'Title TBA') + '\n' +
       (t.abstract || 'Abstract TBA');

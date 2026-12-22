@@ -31,6 +31,7 @@ TALK:
         "homepage": "URL, else empty string",
         "startTime": "HH:MM 24h China time (UTC+8), else empty string",
         "endTime": "HH:MM 24h China time (UTC+8), else empty string",
+        "timeZone": "IANA timezone of the speaker's workplace if in Europe or the Americas (e.g. 'Europe/London', 'America/New_York'), else empty string",
         "title": "talk title, math as LaTeX $...$",
         "abstract": "abstract text, math as LaTeX $...$"
       }
