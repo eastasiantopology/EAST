@@ -114,7 +114,8 @@ window.SEMINAR = {
           "slides": "",
           "papers": [],
           "youtube": "https://youtu.be/j2d9h2oXo9E",
-          "bilibili": "https://www.bilibili.com/video/BV1e8CyzkE8Q/"
+          "bilibili": "https://www.bilibili.com/video/BV1e8CyzkE8Q/",
+          "timeZone": "Europe/London"
         }
       ]
     },
@@ -122,9 +123,9 @@ window.SEMINAR = {
       "date": "2027-01-08",
       "label": "Seminar meeting",
       "orderConfirmed": false,
-      "host": "",
-      "time": "",
-      "timeZone": "",
+      "host": "JungHwan Park",
+      "time": "10:00–11:00",
+      "timeZone": "China (UTC+8) · 11:00–12:00 Japan & Korea (UTC+9)",
       "joinUrl": "https://us06web.zoom.us/j/84470914825?pwd=Ypdd19cXvaRAjYffG93ejB1Nwi9SWb.1",
       "meetingId": "844 7091 4825",
       "passcode": "705040",
