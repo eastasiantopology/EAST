@@ -121,7 +121,7 @@ async function handleEmail(email, ctx) {
   const payload = (parsed && parsed.payload) || {};
 
   // Deterministic date fallback (safety net for natural-language dates like "Dec 11").
-  if (intent === 'TALK' || intent === 'ZOOM') {
+  if (intent === 'TALK' || intent === 'ZOOM' || intent === 'HOST') {
     payload.date = normalizeDate(payload.date) || fallbackDate(email.text) || null;
   } else if (intent === 'APPROVE') {
     if (!payload.corrections) payload.corrections = {};
@@ -140,6 +140,7 @@ async function handleEmail(email, ctx) {
     case 'TALK':
     case 'SLIDES':
     case 'RECORDING':
+    case 'HOST':
       allowed = isOrganizer || isAdmin;
       break;
     case 'SUBSCRIBE':
@@ -199,6 +200,9 @@ async function handleEmail(email, ctx) {
       break;
     case 'ZOOM':
       await handleZoom(sender, payload, ctx);
+      break;
+    case 'HOST':
+      await handleHost(sender, payload, ctx);
       break;
     default:
       break;
@@ -442,6 +446,31 @@ async function handleZoom(sender, payload, ctx) {
   if (payload.passcode) meeting.passcode = payload.passcode;
   data.saveSeminar(seminar);
   await reply(sender, "Subject: [EAST] Zoom updated\n\nZoom info updated for meeting on " + meeting.date + ".");
+}
+
+async function handleHost(sender, payload, ctx) {
+  const { data, reply } = ctx;
+  const seminar = data.loadSeminar();
+  let meeting;
+  if (payload.date) {
+    meeting = (seminar.meetings || []).find((m) => m.date === payload.date);
+  } else {
+    const today = new Date().toISOString().slice(0, 10);
+    meeting = (seminar.meetings || [])
+      .filter((m) => m.date && m.date >= today)
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+  }
+  if (!meeting) {
+    await reply(sender, "Subject: [EAST] Host update\n\nCouldn't find the meeting to update.");
+    return;
+  }
+  if (!payload.host) {
+    await reply(sender, "Subject: [EAST] Host update\n\nPlease specify the host's name.");
+    return;
+  }
+  meeting.host = payload.host;
+  data.saveSeminar(seminar);
+  await reply(sender, "Subject: [EAST] Host updated\n\nThe host for " + meeting.date + " is now " + meeting.host + ".");
 }
 
 async function handleEdit(sender, payload, ctx) {

@@ -13,8 +13,9 @@ Respond ONLY with a valid JSON object. Choose exactly one intent:
 6. "APPROVE"     — the sender approves a pending talk draft (may include corrections to apply before publishing).
 7. "REJECT"      — the sender rejects/discards a pending talk draft.
 8. "ZOOM"        — the sender updates the Zoom link / meeting id / passcode for a specific meeting.
-9. "EDIT"        — the sender requests a change to the website itself (not talk content).
-10. "OTHER"       — anything else (questions, greetings, spam).
+9. "HOST"        — the sender updates the host of a meeting (e.g. "host is Masaki Taniguchi", "the host of the Jan 8 meeting is ...").
+10. "EDIT"       — the sender requests a change to the website itself (not talk content).
+11. "OTHER"      — anything else (questions, greetings, spam).
 
 Return this shape per intent:
 
@@ -80,6 +81,9 @@ REJECT:
 ZOOM:
 { "intent": "ZOOM", "payload": { "date": "YYYY-MM-DD of the meeting", "joinUrl": "...", "meetingId": "...", "passcode": "..." } }
 // include only the fields the sender provides; use empty string for fields not mentioned.
+
+HOST:
+{ "intent": "HOST", "payload": { "date": "YYYY-MM-DD of the meeting, else empty string", "host": "the host's full name" } }
 
 EDIT:
 { "intent": "EDIT", "payload": { "title": "short title", "description": "full request text" } }
