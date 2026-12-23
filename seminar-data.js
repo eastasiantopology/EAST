@@ -177,6 +177,36 @@ window.SEMINAR = {
           "bilibili": ""
         }
       ]
+    },
+    {
+      "date": "2027-03-26",
+      "label": "Seminar meeting",
+      "orderConfirmed": false,
+      "host": "",
+      "time": "",
+      "timeZone": "",
+      "joinUrl": "https://us06web.zoom.us/j/84470914825?pwd=Ypdd19cXvaRAjYffG93ejB1Nwi9SWb.1",
+      "meetingId": "844 7091 4825",
+      "passcode": "705040",
+      "breakMinutes": 15,
+      "talks": [
+        {
+          "id": "2027-03-26-woohyeok-jo",
+          "speaker": "Woohyeok Jo",
+          "homepage": "",
+          "affiliation": "Rényi Institute, Hungary",
+          "title": "TBA",
+          "abstract": "TBA",
+          "startTime": "19:00",
+          "endTime": "20:45",
+          "timeZone": "",
+          "durationMinutes": 45,
+          "slides": "",
+          "papers": [],
+          "youtube": "",
+          "bilibili": ""
+        }
+      ]
     }
   ],
   "nextMeetingNote": "Because 2026 December 25 is a holiday, the next meeting will be on 2026 January 8, hosted by Masaki Taniguchi. Details to be announced."
