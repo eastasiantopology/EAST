@@ -1,0 +1,19 @@
+{
+  "id": "draft-mya55vdb6hxk",
+  "date": "2027-01-08",
+  "label": "",
+  "talks": [
+    {
+      "speaker": "Daiki Irikura",
+      "affiliation": "Kyoto University",
+      "homepage": "",
+      "startTime": "09:00",
+      "endTime": "09:45",
+      "timeZone": "Asia/Tokyo",
+      "title": "Embeddings and Diffeomorphisms via Families of Clasper Surgeries",
+      "abstract": "Perturbative Chern–Simons theory yields finite type invariants of knots, links, and 3-manifolds. Habiro and Goussarov independently developed clasper surgery, a geometric tool for studying such invariants.\nKontsevich’s characteristic classes are higher-dimensional analogues of perturbative invariants of 3-manifolds. Watanabe developed a higher-dimensional version of clasper surgery and combined it with these classes to disprove the four-dimensional Smale conjecture.\nThis talk focuses on the relationship between clasper surgery in families and higher-dimensional analogues of perturbative knot invariants, with particular emphasis on embeddings of $S^2$ in $S^4$.\nIf time permits, I would also like to present recent results on Watanabe’s families of clasper surgeries, including a vanishing theorem for closed, simply connected smooth 4-manifolds with $b_2>0$.\nThis talk is based in part on joint work with Tadayuki Watanabe."
+    }
+  ],
+  "submittedBy": "taniguchi.masaki.7m@kyoto-u.ac.jp",
+  "createdAt": 1798635543311
+}
