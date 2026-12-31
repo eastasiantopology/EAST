@@ -34,6 +34,19 @@ function archiveDraft(data, draft) {
 
 const norm = (s) => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
+// Strip quoted/forwarded content (lines starting with ">", and "On ... wrote:" attribution)
+// so date parsing only sees the sender's actual new text — not dates from the quoted thread.
+function stripQuoted(text) {
+  const lines = String(text || '').split(/\r?\n/);
+  const out = [];
+  for (const line of lines) {
+    if (/^\s*>/.test(line)) continue;                                // quoted line
+    if (/^\s*On\b.*\bwrote\s*:?\s*$/i.test(line)) continue;          // "On <date>, <who> wrote:"
+    out.push(line);
+  }
+  return out.join('\n').trim();
+}
+
 function findTalk(seminar, speaker, date) {
   const matches = [];
   for (const meeting of seminar.meetings || []) {
@@ -95,6 +108,7 @@ function fallbackDate(text) {
 
 async function handleEmail(email, ctx) {
   const { data, config, classify, reply, notifyAdmins, createIssue } = ctx;
+  email.text = stripQuoted(email.text);
   const sender = data.normalizeEmail(email.from);
   const isOrganizer = (config.organizers || []).includes(sender);
   const isAdmin = (config.admins || []).includes(sender);
