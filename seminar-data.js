@@ -120,12 +120,12 @@ window.SEMINAR = {
       ]
     },
     {
-      "date": "2026-12-30",
+      "date": "2027-01-08",
       "label": "Seminar meeting",
       "orderConfirmed": false,
-      "host": "",
-      "time": "",
-      "timeZone": "",
+      "host": "Masaki Taniguchi",
+      "time": "10:00–11:00",
+      "timeZone": "China (UTC+8) · 11:00–12:00 Japan & Korea (UTC+9)",
       "joinUrl": "https://us06web.zoom.us/j/84470914825?pwd=Ypdd19cXvaRAjYffG93ejB1Nwi9SWb.1",
       "meetingId": "844 7091 4825",
       "passcode": "705040",
@@ -140,27 +140,13 @@ window.SEMINAR = {
           "abstract": "Perturbative Chern–Simons theory yields finite type invariants of knots, links, and 3-manifolds. Habiro and Goussarov independently developed clasper surgery, a geometric tool for studying such invariants.\nKontsevich’s characteristic classes are higher-dimensional analogues of perturbative invariants of 3-manifolds. Watanabe developed a higher-dimensional version of clasper surgery and combined it with these classes to disprove the four-dimensional Smale conjecture.\nThis talk focuses on the relationship between clasper surgery in families and higher-dimensional analogues of perturbative knot invariants, with particular emphasis on embeddings of $S^2$ in $S^4$.\nIf time permits, I would also like to present recent results on Watanabe’s families of clasper surgeries, including a vanishing theorem for closed, simply connected smooth 4-manifolds with $b_2>0$.\nThis talk is based in part on joint work with Tadayuki Watanabe.",
           "startTime": "09:00",
           "endTime": "09:45",
-          "timeZone": "Asia/Tokyo",
+          "timeZone": "",
           "durationMinutes": 45,
           "slides": "",
           "papers": [],
           "youtube": "",
           "bilibili": ""
-        }
-      ]
-    },
-    {
-      "date": "2027-01-08",
-      "label": "Seminar meeting",
-      "orderConfirmed": false,
-      "host": "Masaki Taniguchi",
-      "time": "10:00–11:00",
-      "timeZone": "China (UTC+8) · 11:00–12:00 Japan & Korea (UTC+9)",
-      "joinUrl": "https://us06web.zoom.us/j/84470914825?pwd=Ypdd19cXvaRAjYffG93ejB1Nwi9SWb.1",
-      "meetingId": "844 7091 4825",
-      "passcode": "705040",
-      "breakMinutes": 15,
-      "talks": [
+        },
         {
           "id": "2027-01-08-yi-sha",
           "speaker": "Yi Sha",
@@ -174,7 +160,8 @@ window.SEMINAR = {
           "slides": "",
           "papers": [],
           "youtube": "",
-          "bilibili": ""
+          "bilibili": "",
+          "timeZone": ""
         }
       ]
     },
@@ -199,7 +186,7 @@ window.SEMINAR = {
           "abstract": "TBA",
           "startTime": "09:00",
           "endTime": "11:00",
-          "timeZone": "",
+          "timeZone": "America/New_York",
           "durationMinutes": 45,
           "slides": "",
           "papers": [],
@@ -229,7 +216,7 @@ window.SEMINAR = {
           "abstract": "TBA",
           "startTime": "19:00",
           "endTime": "20:45",
-          "timeZone": "",
+          "timeZone": "Europe/Budapest",
           "durationMinutes": 45,
           "slides": "",
           "papers": [],
