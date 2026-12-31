@@ -119,14 +119,16 @@ async function handleEmail(email, ctx) {
 
   const intent = (parsed && parsed.intent) || 'OTHER';
   const payload = (parsed && parsed.payload) || {};
+  console.log('[intent]', intent, '| date=', payload.date || '', '| corr.date=', (payload.corrections && payload.corrections.date) || '');
 
   // Deterministic date fallback (safety net for natural-language dates like "Dec 11").
   if (intent === 'TALK' || intent === 'ZOOM' || intent === 'HOST') {
     payload.date = normalizeDate(payload.date) || fallbackDate(email.text) || null;
   } else if (intent === 'APPROVE') {
     if (!payload.corrections) payload.corrections = {};
-    const d = normalizeDate(payload.corrections.date) || fallbackDate(email.text);
-    if (d) payload.corrections.date = d;
+    // Only apply an explicit, full date the LLM extracted; never scan the whole
+    // email for spurious dates (this used to clobber a draft's correct date).
+    if (payload.corrections.date) payload.corrections.date = normalizeDate(payload.corrections.date);
   }
 
   // OTHER / unrecognized: answer only known people, silently ignore strangers.

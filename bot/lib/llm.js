@@ -73,7 +73,8 @@ APPROVE:
 { "intent": "APPROVE", "payload": { "draftId": "the id mentioned, else empty string (means latest)", "corrections": {} } }
 // "corrections" (optional): an object containing ONLY the fields the sender explicitly asks to change.
 // Allowed keys: date, label, speaker, affiliation, homepage, startTime, endTime, title, abstract.
-// IMPORTANT: if the approval email mentions a date — e.g. "approve, Dec 11", "approve, December 11", "approve, date = 2026-12-11", "approve for 11 Dec" — extract it into corrections.date as YYYY-MM-DD.
+// IMPORTANT: only set corrections.date if the email clearly states a FULL date (year + month + day), e.g. "approve, date = 2026-12-11", "approve, Dec 11 2026".
+// If the date is partial or ambiguous (e.g. "8号", "8th", "Jan 8" with no year), leave corrections.date EMPTY — the draft's existing date is kept.
 
 REJECT:
 { "intent": "REJECT", "payload": { "draftId": "the id mentioned, else empty string (means latest)" } }
@@ -97,7 +98,7 @@ Rules:
   "December 11", "Dec 11", "11 Dec", "11 December", "December 11, 2026" => "2026-12-11".
   "2026-12-11", "12/11/2026" => "2026-12-11".
   "next Friday" / "this Friday" => the upcoming Friday relative to TODAY.
-  Infer the year from TODAY (use TODAY's year) whenever the year is not stated. If truly ambiguous, use null.
+  Infer the year whenever it is not stated: if the stated month is January–March and TODAY's month is October–December, use NEXT year (TODAY's year + 1); otherwise use TODAY's year. If truly ambiguous, use null.
 - Math: preserve math in LaTeX. Convert plain text like "Diff^+(S^4)", "R_+(S^4)", "S^4", "SO(5)" into $...$ LaTeX, e.g. $\\mathrm{Diff}^+(S^4)$, $\\mathcal{R}^+(S^4)$, $S^4$, $\\mathrm{SO}(5)$.
 - Do NOT invent information. Use empty string or null for anything missing.
 - Output valid JSON only.`;
